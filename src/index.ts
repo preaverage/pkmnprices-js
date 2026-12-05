@@ -1,5 +1,6 @@
 export { PkmnPrices } from "./client.js";
 export type { PkmnPricesOptions } from "./client.js";
+export type { CreditsSource } from "./http.js";
 
 export { PkmnPrices as default } from "./client.js";
 
@@ -69,6 +70,8 @@ export type {
   PriceHistoryParams,
   PriceHistoryPoint,
   PriceSource,
+  Quota,
+  QuotaBody,
   SalesVolumeParams,
   SalesVolumePoint,
   SaleType,

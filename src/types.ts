@@ -1,3 +1,5 @@
+import type { RateLimitInfo } from "./errors.js";
+
 export type Currency = "USD" | "EUR";
 
 // Accepted on the wire case-insensitively.
@@ -460,6 +462,28 @@ export interface Sealed extends SealedSummary {
   cardmarket_url: string | null;
   cardmarket_product_id: number | null;
   prices: Price[];
+}
+
+/** The body of `GET /v1/quota`. Figures are for the whole account. */
+export interface QuotaBody {
+  plan: string;
+  /** The daily allowance. */
+  credits_limit: number;
+  /** Spent today across all keys, prepaid credits included. */
+  credits_used: number;
+  /** Left in today's allowance. */
+  credits_remaining: number;
+  /** Prepaid credits. 0 when the account holds none. */
+  credits_balance: number;
+  /** Seconds until the allowance refills at 00:00 UTC. */
+  credits_reset: number;
+  /** When the allowance refills, RFC 3339 in UTC. */
+  resets_at: string;
+}
+
+/** `client.quota()`: the body plus the response's credit and rate headers. */
+export interface Quota extends QuotaBody {
+  rateLimit: RateLimitInfo;
 }
 
 export type HealthStatus = "healthy" | "degraded" | "unreachable";

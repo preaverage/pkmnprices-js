@@ -1,8 +1,8 @@
-import { HttpClient, resolveFetch } from "./http.js";
+import { HttpClient, resolveFetch, type CreditsSource } from "./http.js";
 import { CardsResource } from "./resources/cards.js";
 import { SealedResource } from "./resources/sealed.js";
 import { SetsResource } from "./resources/sets.js";
-import type { Health } from "./types.js";
+import type { Health, Quota, QuotaBody } from "./types.js";
 
 // Request paths carry their own /v1 prefix, and /health has none, so this is the origin only.
 const BASE_URL = "https://api.pkmnprices.com";
@@ -15,6 +15,10 @@ export interface PkmnPricesOptions {
   maxRetries?: number;
   // Per-request timeout in ms. Default 30000.
   timeoutMs?: number;
+  // "allowance" keeps every request off prepaid credits: one the daily
+  // allowance cannot cover throws CreditLimitError and costs nothing.
+  // Default: the API's own, allowance first, then balance.
+  creditsSource?: CreditsSource;
 }
 
 export class PkmnPrices {
@@ -28,6 +32,7 @@ export class PkmnPrices {
     this.http = new HttpClient({
       baseUrl: BASE_URL,
       apiKey: options.apiKey,
+      creditsSource: options.creditsSource,
       fetch: resolveFetch(),
       maxRetries: options.maxRetries ?? DEFAULT_MAX_RETRIES,
       timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
@@ -41,5 +46,17 @@ export class PkmnPrices {
   // No auth required.
   health(): Promise<Health> {
     return this.http.request({ path: "/health" });
+  }
+
+  // What is left of the account's credits, plus the rate-limit headers.
+  // Costs no credits and still answers once the allowance is spent. Counts
+  // toward the per-minute rate limit.
+  async quota(options: { signal?: AbortSignal } = {}): Promise<Quota> {
+    const { body, rateLimit } = await this.http.requestWithRateLimit<QuotaBody>({
+      path: "/v1/quota",
+      auth: "apiKey",
+      signal: options.signal,
+    });
+    return { ...body, rateLimit };
   }
 }

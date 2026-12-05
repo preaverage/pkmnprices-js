@@ -21,9 +21,17 @@ export type QueryParams = Record<string, QueryValue>;
 
 export type AuthScheme = "apiKey";
 
+/**
+ * Where a request's credits may come from. `allowance` keeps it off the
+ * prepaid balance: a request the daily allowance cannot cover fails with a
+ * `CreditLimitError` and nothing is charged. `any` is the API's default.
+ */
+export type CreditsSource = "allowance" | "any";
+
 export interface HttpClientConfig {
   baseUrl: string;
   apiKey?: string;
+  creditsSource?: CreditsSource;
   fetch: FetchLike;
   maxRetries: number;
   timeoutMs: number;
@@ -71,7 +79,7 @@ export const parseNumberHeader = (value: string | null): number | null => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-const parseRateLimit = (headers: Headers): RateLimitInfo => ({
+export const parseRateLimit = (headers: Headers): RateLimitInfo => ({
   creditsCharged: parseNumberHeader(headers.get("x-credits-charged")),
   creditsLimit: parseNumberHeader(headers.get("x-credits-limit")),
   creditsRemaining: parseNumberHeader(headers.get("x-credits-remaining")),
@@ -139,15 +147,30 @@ const backoffDelay = (attempt: number, retryAfterMs: number | null): number => {
 export class HttpClient {
   constructor(private readonly config: HttpClientConfig) {}
 
-  async request<T>(spec: RequestSpec): Promise<T> {
+  request<T>(spec: RequestSpec): Promise<T> {
+    return this.withRetries(spec, (response) => this.parseJson<T>(response, spec));
+  }
+
+  // The parsed body and the credit and rate headers it came with.
+  requestWithRateLimit<T>(
+    spec: RequestSpec
+  ): Promise<{ body: T; rateLimit: RateLimitInfo }> {
+    return this.withRetries(spec, async (response) => ({
+      body: await this.parseJson<T>(response, spec),
+      rateLimit: parseRateLimit(response.headers),
+    }));
+  }
+
+  private async withRetries<T>(
+    spec: RequestSpec,
+    handle: (response: Response) => Promise<T>
+  ): Promise<T> {
     const { maxRetries } = this.config;
 
     let attempt = 0;
     for (;;) {
       try {
-        return await this.send(spec, (response) =>
-          this.parseJson<T>(response, spec)
-        );
+        return await this.send(spec, handle);
       } catch (error) {
         const canRetry = attempt < maxRetries && this.isRetryable(error);
         if (!canRetry) throw error;
@@ -186,7 +209,11 @@ export class HttpClient {
         "This endpoint requires an API key. Set apiKey in the client options."
       );
     }
-    return { "x-api-key": this.config.apiKey };
+    const headers: Record<string, string> = { "x-api-key": this.config.apiKey };
+    if (this.config.creditsSource) {
+      headers["x-credits-source"] = this.config.creditsSource;
+    }
+    return headers;
   }
 
   // `handle` runs inside the timeout and abort wiring, so a connection that
