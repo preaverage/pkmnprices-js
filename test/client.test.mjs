@@ -206,3 +206,49 @@ test("a failed export is not retried", async () => {
   await assert.rejects(client.cards.export(), InternalServerError);
   assert.equal(calls.length, 1);
 });
+
+test("quota returns the body with the credit and rate headers", async () => {
+  const body = {
+    plan: "pro",
+    credits_limit: 20000,
+    credits_used: 19999,
+    credits_remaining: 1,
+    credits_balance: 1000,
+    credits_reset: 3600,
+    resets_at: "2026-12-06T00:00:00Z",
+  };
+  const calls = stubFetch(
+    json(body, {
+      headers: {
+        "x-credits-charged": "0",
+        "x-credits-limit": "20000",
+        "x-credits-remaining": "1",
+        "x-credits-balance": "1000",
+        "x-credits-reset": "3600",
+        "x-rate-limit": "60",
+        "x-rate-remaining": "59",
+        "x-rate-reset": "60",
+      },
+    })
+  );
+  const client = new PkmnPrices({ apiKey: "pk_test" });
+
+  const quota = await client.quota();
+
+  assert.equal(calls[0].url.pathname, "/v1/quota");
+  assert.equal(calls[0].headers["x-api-key"], "pk_test");
+  assert.equal(quota.credits_remaining, 1);
+  assert.equal(quota.credits_balance, 1000);
+  assert.equal(quota.rateLimit.creditsCharged, 0);
+  assert.equal(quota.rateLimit.rateRemaining, 59);
+});
+
+test("creditsSource is sent on every keyed request, and not by default", async () => {
+  const calls = stubFetch(json({ id: 1 }), json({ id: 1 }));
+
+  await new PkmnPrices({ apiKey: "pk_test", creditsSource: "allowance" }).sets.get(1);
+  await new PkmnPrices({ apiKey: "pk_test" }).sets.get(1);
+
+  assert.equal(calls[0].headers["x-credits-source"], "allowance");
+  assert.equal(calls[1].headers["x-credits-source"], undefined);
+});
