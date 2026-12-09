@@ -552,6 +552,21 @@ console.log(box.cardmarket_product_id);
 
 Both fields are `null` until the product has been mapped.
 
+The same two responses carry `cardmarket_available_items`, the "Available items"
+count from the product's Cardmarket page:
+
+```ts
+console.log(card.cardmarket_available_items); // 1906
+console.log(box.cardmarket_available_items);
+```
+
+The count is for the whole Cardmarket product, every language together. An
+English card and its German or Spanish print return the same number, and for a
+sealed product it can be higher than the number of offers
+`sealed.listings.cardmarket` returns, which are only those in the set's own
+language. It is `null` when the product is not mapped or the count has not been
+read yet. `null` is not `0`.
+
 ## Methods
 
 ```
