@@ -120,6 +120,13 @@ export interface CardSummary {
 export interface Card extends CardSummary {
   cardmarket_url: string | null;
   cardmarket_product_id: number | null;
+  /**
+   * Cardmarket's "Available items" count for the product: every language,
+   * condition and printing together, so an English card and its German or
+   * Spanish print share one number. `null` when the card has no Cardmarket
+   * mapping or the count has not been read yet.
+   */
+  cardmarket_available_items: number | null;
   stage: string | null;
   card_type: string | null;
   weakness: string | null;
@@ -461,6 +468,13 @@ export interface SealedSummary {
 export interface Sealed extends SealedSummary {
   cardmarket_url: string | null;
   cardmarket_product_id: number | null;
+  /**
+   * Cardmarket's "Available items" count for the product, all languages
+   * together. It can be higher than what `sealed.listings.cardmarket` returns,
+   * which holds only the offers in the set's own language. `null` until the
+   * product is mapped and the count has been read.
+   */
+  cardmarket_available_items: number | null;
   prices: Price[];
 }
 
