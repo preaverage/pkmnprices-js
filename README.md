@@ -1,6 +1,6 @@
 # @pkmnprices/sdk
 
-TypeScript/JavaScript client for the [Pkmn Prices API](https://pkmnprices.com). Pokemon TCG card pricing from TCGPlayer, Cardmarket, and eBay.
+TypeScript/JavaScript client for the [Pkmn Prices API](https://www.pkmnprices.com/docs). Pokemon TCG card pricing from TCGPlayer, Cardmarket, and eBay.
 
 No dependencies. Uses the built-in `fetch`, so it runs on Node 18+, browsers, Deno, Bun, and Workers. Ships ESM and CommonJS with types.
 
@@ -26,7 +26,7 @@ for (const price of card.prices) {
 }
 ```
 
-Grab an API key from <https://pkmnprices.com/dashboard>.
+Grab an API key from <https://www.pkmnprices.com/dashboard>.
 
 ## Options
 
