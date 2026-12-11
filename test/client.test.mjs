@@ -118,6 +118,26 @@ test("the new card endpoints hit their paths", async () => {
   );
 });
 
+test("sealed list sends barcode and detail carries barcodes", async () => {
+  const calls = stubFetch(
+    json({ data: [{ id: 7 }, { id: 8 }], pagination: { page: 1, per_page: 50, total: 2, total_pages: 1, next_cursor: null } }),
+    json({ id: 7, barcodes: ["0820650853500", "0820650853517"] }),
+    json({ id: 8, barcodes: [] })
+  );
+  const client = new PkmnPrices({ apiKey: "pk_test" });
+
+  const page = await client.sealed.list({ barcode: "820650-853500", language: "en" });
+  const box = await client.sealed.get(7);
+  const none = await client.sealed.get(8);
+
+  assert.deepEqual(page.data.map((sealed) => sealed.id), [7, 8]);
+  assert.equal(calls[0].url.pathname, "/v1/sealed");
+  assert.equal(calls[0].url.searchParams.get("barcode"), "820650-853500");
+  assert.equal(calls[0].url.searchParams.get("language"), "en");
+  assert.deepEqual(box.barcodes, ["0820650853500", "0820650853517"]);
+  assert.deepEqual(none.barcodes, []);
+});
+
 test("a per-minute 429 is retried and reports which limit it hit", async () => {
   const throttled = () =>
     json(
