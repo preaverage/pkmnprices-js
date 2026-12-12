@@ -476,6 +476,8 @@ export interface Sealed extends SealedSummary {
    */
   cardmarket_available_items: number | null;
   prices: Price[];
+  /** The product's UPC/EAN codes as 13-digit GTINs. Empty when none are recorded. */
+  barcodes: string[];
 }
 
 /** The body of `GET /v1/quota`. Figures are for the whole account. */
@@ -775,6 +777,12 @@ export interface ListSealedParams extends ListPageParams {
   tcg_player_id?: number;
   name?: string;
   language?: string;
+  /**
+   * UPC-A, EAN-13 or GTIN-14 as scanned; spaces and dashes are ignored.
+   * Several products can share one code. A bad check digit is a 400, and so is
+   * combining it with `min_price`, `max_price`, a price `sort` or `cursor`.
+   */
+  barcode?: string;
   currency?: CurrencyFilter;
   min_price?: number;
   max_price?: number;

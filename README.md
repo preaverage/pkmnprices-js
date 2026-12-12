@@ -134,6 +134,23 @@ Sealed TCGplayer offers are normally condition `"Unopened"` with an empty
 never graded, so `graded`, `grader`, and `grade` aren't accepted there and
 `grader`/`grade` come back `null`.
 
+## Sealed barcodes
+
+`barcode` finds sealed products by the code printed on the box:
+
+```ts
+const { data } = await client.sealed.list({ barcode: "0820650853500" });
+```
+
+Pass the code as scanned: UPC-A, EAN-13 or GTIN-14, with spaces and dashes
+ignored. One code can match more than one product, so check every row. A code
+with a bad check digit throws a `BadRequestError`. `barcode` combines with
+`set_id`, `tcg_player_id`, `name` and `language`, but not with price filters,
+price sorts or `cursor`.
+
+`client.sealed.get` returns `barcodes`, the product's codes as 13-digit GTINs.
+It is an empty array when none are recorded.
+
 ## Card markers
 
 Some printings differ from the base card only by a foil pattern, a stamp, or
