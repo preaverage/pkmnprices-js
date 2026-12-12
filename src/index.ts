@@ -82,6 +82,7 @@ export type {
   Set,
   SetRef,
   TcgplayerListing,
+  TcgplayerListingType,
   TcgplayerListingsParams,
   TcgplayerSort,
   VariantPopulation,

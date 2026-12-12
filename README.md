@@ -425,6 +425,21 @@ A cursor is bound to the sort family it was issued under, so do not reuse a
 `total_*` cursor with a `price_*` sort or the reverse. `min_price` and
 `max_price` filter item price under every sort.
 
+## TCGplayer listing types
+
+TCGplayer offers come back as `standard` listings only unless you pass
+`listing_type`. A custom listing carries the seller's own title and photos
+(`custom_title`), and often sells something other than the product it is filed
+under: an opened box, a graded copy, another language's printing. Pass
+`listing_type: "custom"` for those alone or `"all"` for both:
+
+```ts
+const { data } = await client.sealed.listings.tcgplayer(572, { listing_type: "all" });
+for (const offer of data) {
+  console.log(offer.listing_type, offer.custom_title ?? "", offer.price);
+}
+```
+
 ## Cardmarket special attributes
 
 Cardmarket sells more than one kind of good under a single card. Every
