@@ -763,6 +763,14 @@ export interface SealedCardmarketListingsParams
  */
 export type TcgplayerSort = MarketplaceSort | "total_asc" | "total_desc";
 
+/**
+ * `standard` (the default) returns TCGplayer's regular product listings.
+ * `custom` returns listings with the seller's own title and photos
+ * (`custom_title`), which often sell something else: an opened box, a
+ * graded copy, another language's printing. `all` returns both.
+ */
+export type TcgplayerListingType = "standard" | "custom" | "all";
+
 export interface TcgplayerListingsParams extends CursorParams {
   condition?: string;
   language?: string;
@@ -770,6 +778,7 @@ export interface TcgplayerListingsParams extends CursorParams {
   min_price?: number;
   max_price?: number;
   sort?: TcgplayerSort;
+  listing_type?: TcgplayerListingType;
 }
 
 export interface ListSealedParams extends ListPageParams {

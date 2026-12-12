@@ -96,6 +96,21 @@ test("array filters are comma-joined and booleans are sent as words", async () =
   assert.equal(headers["x-api-key"], "pk_test");
 });
 
+test("tcgplayer listings pass listing_type through", async () => {
+  const calls = stubFetch(
+    json({ data: [], pagination: { has_more: false, next_cursor: null, count: 0 } }),
+    json({ data: [], pagination: { has_more: false, next_cursor: null, count: 0 } })
+  );
+  const client = new PkmnPrices({ apiKey: "pk_test" });
+
+  await client.sealed.listings.tcgplayer(572, { listing_type: "all" });
+  await client.cards.listings.tcgplayer(7);
+
+  assert.equal(calls[0].url.pathname, "/v1/sealed/572/listings/tcgplayer");
+  assert.equal(calls[0].url.searchParams.get("listing_type"), "all");
+  assert.equal(calls[1].url.searchParams.has("listing_type"), false);
+});
+
 test("the new card endpoints hit their paths", async () => {
   const calls = stubFetch(
     json({ card_id: 7, variants: [] }),
