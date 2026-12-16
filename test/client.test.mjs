@@ -86,6 +86,7 @@ test("array filters are comma-joined and booleans are sent as words", async () =
     seller_country: ["DE", "AT"],
     graded: false,
     min_sell_count: 0,
+    has_image: true,
   });
 
   const { url, headers } = calls[0];
@@ -93,6 +94,7 @@ test("array filters are comma-joined and booleans are sent as words", async () =
   assert.equal(url.searchParams.get("seller_country"), "DE,AT");
   assert.equal(url.searchParams.get("graded"), "false");
   assert.equal(url.searchParams.get("min_sell_count"), "0");
+  assert.equal(url.searchParams.get("has_image"), "true");
   assert.equal(headers["x-api-key"], "pk_test");
 });
 
