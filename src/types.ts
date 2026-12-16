@@ -421,6 +421,15 @@ export interface CardmarketListing {
    * existed, offers that show no location, and unmatched countries.
    */
   seller_country: string | null;
+  /**
+   * The photo the seller uploaded with this offer, at full size, which can be
+   * several megabytes. Null when there is none. It can return 404 once the
+   * offer is gone from Cardmarket. The photo belongs to the seller: show it
+   * with the offer, and don't store or reuse it.
+   */
+  image_url: string | null;
+  /** A small version of `image_url` for lists. Null exactly when it is. */
+  image_thumbnail_url: string | null;
 }
 
 export interface TcgplayerListing {
@@ -717,6 +726,8 @@ type CardmarketAttributeParams = {
    * with no recorded `sell_count` are left out.
    */
   min_sell_count?: number;
+  /** `true` for offers with a seller photo only, `false` for offers without one. */
+  has_image?: boolean;
 };
 
 export interface CardmarketListingsParams
